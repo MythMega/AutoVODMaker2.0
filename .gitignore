@@ -1,0 +1,38 @@
+# Dossiers Visual Studio
+.vs/
+.vscode/
+
+# Build output
+bin/
+obj/
+
+# Fichiers utilisateur / machine locale
+*.user
+*.suo
+*.userprefs
+
+# Fichiers de logs
+*.log
+
+# Fichiers temporaires
+*.tmp
+*.temp
+
+# Fichiers de cache
+*.cache
+*.db
+
+# Auto-générés par Visual Studio
+*.Designer.cs
+*.resx
+
+# Paquets NuGet
+packages/
+*.nupkg
+
+# Autres fichiers inutiles
+Thumbs.db
+Desktop.ini
+
+# Assets compilés
+assets/**/*.cache
