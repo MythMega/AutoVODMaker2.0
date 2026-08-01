@@ -105,7 +105,7 @@ namespace AutoVODMaker2
                     // Create a MaterialListBoxItem for each selected file.
                     var item = new MaterialListBoxItem
                     {
-                        Text = Path.GetFileName(fullPath),
+                        Text = Path.GetFileNameWithoutExtension(fullPath) + "_vod",
                         SecondaryText = fullPath,
                         Tag = AutoVodMakerVideoType.FILE
                     };
@@ -253,7 +253,7 @@ namespace AutoVODMaker2
         private async void Execute(object sender, EventArgs e)
         {
             string[] cmds = BuildCommands();
-            await RunCommandsInParallelAsync(cmds, (int)numParallelRenders.Value);
+            //await RunCommandsInParallelAsync(cmds, 1);
         }
 
         private string[] BuildCommands()
@@ -268,7 +268,7 @@ namespace AutoVODMaker2
                 cmd += $"\"{item.SecondaryText}\" ";
 
                 // seuil audio / audio treshold
-                cmd += $"--edit audio:threshold={numVolume}% ";
+                cmd += $"--edit audio:threshold={numVolume.Value}% ";
 
                 // marge / margin
 
@@ -281,11 +281,12 @@ namespace AutoVODMaker2
                 cmd += $"--margin {numMargin.Value}sec";
                 if (bothInAndOutMarginSwitch.Checked && numMargin.Value != numMarginOut.Value)
                 {
-                    cmd += $",{numMarginOut}sec";
+                    cmd += $",{numMarginOut.Value}sec";
                 }
 
                 cmd += " ";
 
+                // export selon les logiciel de montage
                 if (exportVideoEditorProjectFileSwitch.Checked)
                 {
                     // Adobe Premiere Pro
@@ -319,8 +320,27 @@ namespace AutoVODMaker2
                             break;
                     }
 
-                    cmd += $"--export {editorcode}";
+                    cmd += $"--export {editorcode} ";
                 }
+
+                // export direct, sous ffmpeg
+                else
+                {
+                    string bitrate = "";
+                    if (bitrateAutoSwitch.Checked)
+                    {
+                        bitrate = "auto";
+                    }
+                    else
+                    {
+                        bitrate = $"{qualitySlider.Value}M";
+                    }
+                    cmd += $"-b:v {bitrate} ";
+
+                    cmd += $"-o {item.Text}{Path.GetExtension(item.SecondaryText)} ";
+                }
+
+                resultat = resultat.Append(cmd).ToArray();
             }
             return resultat;
         }
